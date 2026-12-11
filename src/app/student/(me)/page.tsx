@@ -1,25 +1,26 @@
 import Link from "next/link";
-import { ArrowRight, BookOpen, Clock, ListChecks, MessageSquare, Sparkles, Trophy } from "lucide-react";
+import { ArrowRight, BarChart3, BookOpen, Clock, Code2, FolderCheck, ListChecks, MessageSquare, Sparkles, Trophy } from "lucide-react";
 import { requireStudent } from "@/lib/auth";
-import { must, signedAvatars } from "@/lib/data";
+import { must } from "@/lib/data";
 import { lessonState, totals } from "@/lib/stats";
 import { fmtDate, fmtDateTime, pct } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
-import { Avatar, Badge, Empty, ProgressBar, StatusBadge } from "@/components/shared/bits";
+import { Badge, Empty, ProgressBar, StatusBadge } from "@/components/shared/bits";
 import type { Feedback, Progress } from "@/lib/types";
 import { StartLesson } from "@/components/student/controls";
+import { resolveStudentAvatar } from "@/lib/student-avatar-resolver";
+import { StudentLearningCharacter } from "@/components/student/student-learning-character";
 
 export const metadata = { title: "Today" };
 
 export default async function Today() {
   const { db, student, today, timezone } = await requireStudent();
-  const [pr, ch, fb, subjects, avatars] = await Promise.all([
+  const [pr, ch, fb, subjects] = await Promise.all([
     db.from("assignment_progress").select("*").eq("student_id", student.id).lte("scheduled_date", today).order("scheduled_date", { ascending: false }).limit(60),
     db.from("challenge_assignments").select("id, status, deadline, challenges(title, category)").eq("student_id", student.id).neq("status", "completed").order("deadline", { nullsFirst: false }),
     db.from("teacher_feedback").select("*").eq("student_id", student.id).order("created_at", { ascending: false }).limit(4),
     db.from("subjects").select("id, name"),
-    signedAvatars(db, [student.avatar_path]),
   ]);
   const all = must<Progress[]>(pr);
   const todays = all.filter((r) => r.scheduled_date === today);
@@ -47,44 +48,50 @@ export default async function Today() {
 
   return (
     <>
-      <section aria-label="Today's learning overview" className="surface-grid relative mb-7 overflow-hidden rounded-xl bg-[#14253a] p-5 text-white sm:p-7">
-        <div className="relative z-10 flex flex-wrap items-center gap-4 sm:gap-5">
-          <Avatar size="lg" name={student.full_name} color={student.avatar_color} src={student.avatar_path ? avatars[student.avatar_path] : undefined} />
-          <div className="min-w-52 flex-1">
-            <p className="text-[11px] font-semibold uppercase tracking-[.14em] text-[#b2c2ff]">{fmtDate(today, "EEEE · d MMMM yyyy")}</p>
-            <h1 className="mt-1.5 text-[25px] font-semibold tracking-[-0.04em] sm:text-[29px]">Hi, {student.full_name.split(" ")[0]}.</h1>
-            <p className="mt-1 text-sm text-slate-300">{t.total ? "Here’s what you’re working on today." : "Your next learning steps will show up here."}</p>
-          </div>
-          <div className="w-full max-w-xs rounded-lg border border-white/10 bg-white/[.06] p-3.5 sm:w-64">
-            <div className="mb-2.5 flex items-center justify-between gap-2"><span className="text-xs font-semibold text-slate-200">Today&apos;s progress</span><span className="text-sm font-semibold tabular-nums">{t.completed}<span className="text-slate-400">/{t.total}</span></span></div>
-            <ProgressBar value={done} label="Today's progress" />
-            <p className="mt-2 text-[11px] text-slate-400">{t.total ? `${done}% complete` : "No lessons assigned for today"}</p>
-          </div>
-          {t.total > 0 && done === 100 && <Badge tone="teal" className="relative z-10"><Sparkles className="size-3.5" />All done today</Badge>}
+      <section aria-label="Today's learning overview" className="student-world-hero mb-8">
+        <div className="student-world-intro">
+          <div className="student-identity"><div><p className="student-eyebrow">{fmtDate(today, "EEEE · d MMMM yyyy")}</p><h1>Welcome back, {student.full_name.split(" ")[0]}.</h1><p>{t.total ? "Your learning world is ready. Choose a mission and pick up where you left off." : "Your next learning steps will show up here."}</p></div></div>
+          <div className="student-today-progress"><div><span className="text-sm font-semibold">Today&apos;s learning</span><span className="text-sm font-semibold tabular-nums">{t.completed}<span className="student-progress-total"> / {t.total}</span></span></div><ProgressBar value={done} label="Today's progress" /><span className="student-progress-caption">{t.total ? `${done}% complete` : "No lessons assigned for today"}</span></div>
+          {t.total > 0 && done === 100 && <Badge tone="teal" className="student-complete-badge"><Sparkles className="size-3.5" />All done today</Badge>}
         </div>
-        <div aria-hidden className="absolute -right-14 -top-24 size-64 rounded-full border border-white/[.08]" />
-        <div aria-hidden className="absolute -right-2 -top-16 size-40 rounded-full border border-white/[.08]" />
+        <div className="student-world-visual" aria-label="Your student avatar"><StudentLearningCharacter character={resolveStudentAvatar(student, null).learningCharacter} name={student.full_name} /></div>
       </section>
 
-      <h2 className="mb-3 text-lg font-semibold">Today&apos;s lessons</h2>
-      {!todays.length ? <Empty icon={BookOpen} title="No lessons for today">Check your challenges, or finish earlier work.</Empty> : (
+      <section className="student-lessons-section" aria-labelledby="today-lessons-title">
+      <div className="student-section-heading"><div><p className="student-eyebrow">Your learning plan</p><h2 id="today-lessons-title">Today&apos;s lessons</h2><p>Choose a mission and make your next move.</p></div><span className="student-section-count">{todays.length} {todays.length === 1 ? "lesson" : "lessons"}</span></div>
+      {!todays.length ? <div className="student-empty-state"><span><BookOpen /></span><div><h3>Nothing assigned for today</h3><p>Take a look at your challenges or projects while you wait for your next lesson.</p></div><Link href="/student/challenges">Explore challenges <ArrowRight /></Link></div> : (
         <div className="grid gap-4 md:grid-cols-2">
-          {todays.map((r) => {
+          {todays.map((r, index) => {
             const l = intros.find((x) => x.id === r.lesson_id);
             const state = lessonState(r);
             return (
-              <Card key={r.assignment_id} className="flex flex-col gap-3 transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-brand/20 hover:shadow-lift">
-                <div className="flex items-center justify-between gap-2">{r.subject_id ? <Badge tone="blue">{names[r.subject_id]}</Badge> : <span />}<StatusBadge status={state} /></div>
-                <h3 className="text-lg font-semibold">{r.title}</h3>
-                {l?.introduction && <p className="line-clamp-2 text-sm text-muted">{plain(l.introduction)}</p>}
-                {l?.objectives && <p className="line-clamp-2 text-sm"><b>Goal:</b> {l.objectives}</p>}
-                <p className="flex gap-4 text-xs text-muted"><span className="flex items-center gap-1"><Clock className="size-3.5" />{r.duration_minutes} min</span><span className="flex items-center gap-1"><ListChecks className="size-3.5" />{r.activity_total ? `${r.activity_total} activities` : "Instructions only"}</span></p>
-                <ProgressBar value={pct(r.completed, r.total)} />
-                {state === "not_started" ? <StartLesson assignmentId={r.assignment_id} /> : <Button asChild className="mt-auto"><Link href={`/student/lessons/${r.assignment_id}`}>{state === "completed" ? "Review lesson" : "Continue"}<ArrowRight /></Link></Button>}
+              <Card key={r.assignment_id} className={`student-mission-card mission-card-tone-${index % 3}`}>
+                <div className={`student-mission-art mission-art-${index % 3}`}><span className="mission-art-subject">{r.subject_id ? names[r.subject_id] : "Learning mission"}</span><span className="mission-art-symbol">{index % 2 ? <Code2 /> : <BookOpen />}</span></div>
+                <div className="student-mission-meta">{r.subject_id ? <Badge tone="blue">{names[r.subject_id]}</Badge> : <span className="student-meta-label">Learning mission</span>}<StatusBadge status={state} /></div>
+                <h3>{r.title}</h3>
+                {l?.introduction && <p className="student-mission-description">{plain(l.introduction)}</p>}
+                {l?.objectives && <p className="student-mission-goal"><b>Mission goal</b><span>{l.objectives}</span></p>}
+                <p className="student-mission-details"><span><Clock />{r.duration_minutes} min</span><span><ListChecks />{r.activity_total ? `${r.activity_total} activities` : "Instructions only"}</span><span>{fmtDate(r.scheduled_date, "d MMM")}</span></p>
+                <div className="student-mission-progress"><ProgressBar value={pct(r.completed, r.total)} label={`${r.title} progress`} /><span>{pct(r.completed, r.total)}%</span></div>
+                {state === "not_started" ? <StartLesson assignmentId={r.assignment_id} /> : <Button asChild className="student-primary-action"><Link href={`/student/lessons/${r.assignment_id}`}>{state === "completed" ? "Review lesson" : "Continue learning"}<ArrowRight /></Link></Button>}
               </Card>);
           })}
         </div>
       )}
+      </section>
+
+      <section className="mt-7" aria-labelledby="explore-learning">
+        <div className="student-section-heading"><div><p className="student-eyebrow">Beyond today</p><h2 id="explore-learning">Explore your world</h2><p>Step into another corner of Co-Learn.</p></div></div>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {[
+            { href: "/student/challenges", title: "Challenge Zone", text: "Explore your assigned missions.", Icon: Trophy, art: "challenge" },
+            { href: "/student/projects", title: "Creative Studio", text: "Find your project instructions and work.", Icon: FolderCheck, art: "studio" },
+            { href: "/student/progress", title: "Learning Journey", text: "Look back at the steps you have taken.", Icon: BarChart3, art: "journey" },
+          ].map(({ href, title, text, Icon, art }) => <Link href={href} key={href} className={`world-destination-link group destination-${art}`}>
+            <span className={`world-destination-art destination-art-${art}`} aria-hidden="true"><Icon /></span><span className="world-destination-copy"><span className="world-destination-title">{title}</span><span className="world-destination-description">{text}</span><span className="world-destination-cta">Enter destination <ArrowRight /></span></span>
+          </Link>)}
+        </div>
+      </section>
 
       {next.length > 0 && (
         <><h2 className="mb-3 mt-7 text-lg font-semibold">Up next</h2>

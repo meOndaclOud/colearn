@@ -1,18 +1,21 @@
-import { BookOpen, GraduationCap, LogOut, Pencil, Sparkles, Users } from "lucide-react";
+import { BookOpen, LogOut, Pencil, Sparkles, Users } from "lucide-react";
 import { requireClass } from "@/lib/auth";
-import { avatarsFor, getStudents } from "@/lib/queries";
+import { getStudents } from "@/lib/queries";
 import { logout } from "@/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Empty } from "@/components/shared/bits";
 import { StudentSelection } from "./student-selection";
 import styles from "./pick.module.css";
+import { signedAvatars } from "@/lib/data";
+import { resolveStudentAvatar } from "@/lib/student-avatar-resolver";
+import { CoLearnLogo } from "@/components/shared/colearn-logo";
 
-export const metadata = { title: "Who are you?" };
+export const metadata = { title: { absolute: "Who are you? · Co-Learn" } };
 
 export default async function Pick() {
   const { db, teacherName } = await requireClass();
   const students = await getStudents(db);
-  const avatars = await avatarsFor(db, students);
+  const signed = await signedAvatars(db, students.map((student) => student.avatar_path));
   return (
     <main className={styles.scene}>
       <div className={styles.ambient} aria-hidden="true">
@@ -28,13 +31,13 @@ export default async function Pick() {
       </div>
 
       <header className={styles.topBar}>
-        <div className={styles.brand}><span className={styles.brandMark}><GraduationCap /></span>CoLearn</div>
+        <CoLearnLogo className={styles.brand} tone="dark" variant="colearn" />
         {teacherName && <span className={styles.classLabel}><Users />{teacherName}&apos;s class</span>}
       </header>
 
       <section className={styles.content} aria-labelledby="welcome-title">
         <p className={styles.eyebrow}><Sparkles aria-hidden="true" />Your classroom is ready</p>
-        <h1 id="welcome-title" className={styles.title}>Welcome to CoLearn!</h1>
+        <h1 id="welcome-title" className={styles.title}>Welcome to Co-Learn!</h1>
         <p className={styles.subtitle}>Choose your name and step into your learning space{teacherName ? <>, <span className={styles.teacherName}>{teacherName}&apos;s class</span></> : ""}.</p>
 
         <div className={styles.selectionHeader}>
@@ -42,7 +45,7 @@ export default async function Pick() {
           {students.length > 0 && <span className={styles.studentCount}>{students.length} {students.length === 1 ? "student" : "students"}</span>}
         </div>
 
-        {students.length ? <StudentSelection students={students.map((s) => ({ id: s.id, name: s.full_name, color: s.avatar_color, avatar: s.avatar_path ? avatars[s.avatar_path] : undefined }))} />
+        {students.length ? <StudentSelection students={students.map((s) => ({ id: s.id, name: s.full_name, color: s.avatar_color, avatar: resolveStudentAvatar(s, s.avatar_path ? signed[s.avatar_path] ?? null : null) }))} />
           : <div className="mx-auto mt-8 max-w-lg"><Empty icon={Users} title="No students yet">Ask your teacher to add your name to the class.</Empty></div>}
       </section>
 

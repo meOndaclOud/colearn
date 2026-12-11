@@ -15,9 +15,9 @@ export function Modal({ trigger, title, description, children, open, onOpenChang
     <D.Root open={isOpen} onOpenChange={set}>
       {trigger && <D.Trigger asChild>{trigger}</D.Trigger>}
       <D.Portal>
-        <D.Overlay className="dialog-overlay fixed inset-0 z-50 bg-[#14253a]/35 backdrop-blur-[3px]" />
+        <D.Overlay className="dialog-overlay fixed inset-0 z-50 bg-[#1d1d1f]/30 backdrop-blur-[4px]" />
         <D.Content {...(description ? {} : { "aria-describedby": undefined })}
-          className={cn("dialog-content fixed left-1/2 top-1/2 z-50 max-h-[90vh] w-[calc(100vw-24px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-line bg-white p-5 shadow-[0_24px_80px_-30px_rgb(15_30_48_/_0.42)] sm:p-6", wide ? "max-w-2xl" : "max-w-lg")}>
+          className={cn("dialog-content fixed left-1/2 top-1/2 z-50 max-h-[90vh] w-[calc(100vw-24px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-line bg-white p-5 shadow-[0_24px_80px_-30px_rgb(29_29_31_/_0.3)] sm:p-7", wide ? "max-w-2xl" : "max-w-lg")}>
           <div className="mb-5 flex items-start justify-between gap-3 border-b border-line pb-4">
             <div>
               <D.Title className="text-lg font-semibold tracking-tight">{title}</D.Title>

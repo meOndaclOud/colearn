@@ -53,7 +53,7 @@ export default async function StudentProfile({ params, searchParams }: { params:
       <PageHeader back={{ href: "/teacher/students", label: "Students" }}
         title={s.full_name}
         subtitle={<span className="flex items-center gap-3"><Avatar name={s.full_name} color={s.avatar_color} src={s.avatar_path ? avatars[s.avatar_path] : undefined} />@{s.username}{s.grade ? ` · ${s.grade}` : ""}{!s.is_active && <Badge tone="red">Deactivated</Badge>}</span>}>
-        <StudentDialog student={s} notes={notes} subjectIds={subjectIds} subjects={subjects} teacherId={profile.id} />
+        <StudentDialog student={s} notes={notes} subjectIds={subjectIds} subjects={subjects} teacherId={profile.id} avatarPreviewUrl={s.avatar_path ? avatars[s.avatar_path] : undefined} />
         <ActionButton variant="outline" action={setStudentActive} input={{ id, active: !s.is_active }} success={s.is_active ? "Student deactivated" : "Student reactivated"}
           confirm={s.is_active ? "This student will disappear from the class sign-in list. Their records are kept." : undefined}>{s.is_active ? "Deactivate" : "Reactivate"}</ActionButton>
         <ActionButton variant="danger" action={deleteStudent} input={{ id }} redirectTo="/teacher/students" success="Student deleted" confirm={`Permanently delete ${s.full_name} and all their lessons progress, submissions and feedback?`}><Trash2 />Delete</ActionButton>

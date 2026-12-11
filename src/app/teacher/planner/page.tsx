@@ -51,7 +51,7 @@ export default async function Planner({ searchParams }: { searchParams: Promise<
             return {
               key: l.id, text: `${l.title} ${subject ?? ""} ${l.objectives}`, tags: subject ? [subject] : [],
               node: (
-                <Card className="flex h-full flex-col gap-3 transition hover:-translate-y-0.5 hover:shadow-lift">
+                <Card className="lesson-manage-card flex h-full flex-col gap-3 transition hover:-translate-y-0.5 hover:border-brand/20 hover:shadow-lift">
                   <Link href={`/teacher/planner/lessons/${l.id}`} className="flex-1">
                     {subject && <Badge tone="blue">{subject}</Badge>}
                     <p className="mt-2 font-semibold">{l.title}</p>

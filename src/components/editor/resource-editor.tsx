@@ -11,7 +11,7 @@ import type { LibraryItem, Resource } from "@/lib/types";
 
 const ACTION_FOR: Record<string, string> = { google_doc: "doc", video: "watch", worksheet: "download", pdf: "download", template: "start" };
 
-export function UploadButton({ bucket, folder, onDone, label = "Upload file", accept }: { bucket: string; folder: string; onDone: (path: string, name: string) => void; label?: string; accept?: string }) {
+export function UploadButton({ bucket, folder, onDone, label = "Upload file", accept }: { bucket: string; folder: string; onDone: (path: string, name: string, file: File) => void; label?: string; accept?: string }) {
   const [busy, setBusy] = React.useState(false);
   return (
     <label className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-xl border border-line bg-white px-3 text-[13px] font-medium hover:bg-brand-soft focus-within:outline-2 focus-within:outline-brand">
@@ -20,7 +20,7 @@ export function UploadButton({ bucket, folder, onDone, label = "Upload file", ac
         const file = e.target.files?.[0]; e.target.value = "";
         if (!file) return;
         setBusy(true);
-        try { onDone(await uploadFile(bucket, folder, file), file.name); }
+        try { onDone(await uploadFile(bucket, folder, file), file.name, file); }
         catch (err) { toast.error(err instanceof Error ? err.message : "Upload failed."); }
         finally { setBusy(false); }
       }} />

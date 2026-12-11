@@ -32,17 +32,19 @@ function useSave(schema: z.ZodType, action: (v: unknown) => Promise<ActionResult
 }
 const Submit = ({ busy, label = "Save" }: { busy: boolean; label?: string }) => <div className="flex justify-end"><Button type="submit" loading={busy}>{label}</Button></div>;
 
-export function StudentDialog({ student, notes = "", subjectIds = [], subjects, teacherId }: { student?: Student; notes?: string; subjectIds?: string[]; subjects: Subject[]; teacherId: string }) {
+export function StudentDialog({ student, notes = "", subjectIds = [], subjects, teacherId, avatarPreviewUrl }: { student?: Student; notes?: string; subjectIds?: string[]; subjects: Subject[]; teacherId: string; avatarPreviewUrl?: string }) {
   return (
     <Modal wide title={student ? "Edit student" : "Add student"} description={student ? undefined : "Students sign in with the class login, then pick their name."}
       trigger={student ? <Button variant="outline"><Pencil />Edit</Button> : <Button><UserPlus />Add student</Button>}>
-      {(close) => <StudentFields {...{ student, notes, subjectIds, subjects, teacherId, close }} />}
+      {(close) => <StudentFields {...{ student, notes, subjectIds, subjects, teacherId, avatarPreviewUrl, close }} />}
     </Modal>
   );
 }
-function StudentFields({ student, notes, subjectIds, subjects, teacherId, close }: { student?: Student; notes: string; subjectIds: string[]; subjects: Subject[]; teacherId: string; close: () => void }) {
+function StudentFields({ student, notes, subjectIds, subjects, teacherId, avatarPreviewUrl, close }: { student?: Student; notes: string; subjectIds: string[]; subjects: Subject[]; teacherId: string; avatarPreviewUrl?: string; close: () => void }) {
   const router = useRouter();
   const save = useSave(studentSchema, saveStudent, "Student saved");
+  const [localAvatarPreview, setLocalAvatarPreview] = React.useState<string | null>(null);
+  React.useEffect(() => () => { if (localAvatarPreview) URL.revokeObjectURL(localAvatarPreview); }, [localAvatarPreview]);
   const { register, handleSubmit, watch, setValue, formState: { isSubmitting } } = useForm({ defaultValues: {
     full_name: student?.full_name ?? "", username: student?.username ?? "", age: student?.age?.toString() ?? "", grade: student?.grade ?? "",
     interests: student?.interests.join(", ") ?? "", notes, avatar_color: student?.avatar_color ?? "indigo", avatar_path: student?.avatar_path ?? null as string | null, subject_ids: subjectIds,
@@ -60,10 +62,17 @@ function StudentFields({ student, notes, subjectIds, subjects, teacherId, close 
         <div className="flex flex-wrap gap-3">{subjects.map((s) => <Checkbox key={s.id} label={s.name} checked={watch("subject_ids").includes(s.id)}
           onChange={(e) => setValue("subject_ids", e.target.checked ? [...watch("subject_ids"), s.id] : watch("subject_ids").filter((x) => x !== s.id))} />)}
           {!subjects.length && <span className="text-sm text-muted">Add subjects in Settings.</span>}</div></fieldset>
-      <div className="flex flex-wrap items-end gap-3">
+      <div className="space-y-2">
+        <Field label="Student avatar" hint="PNG, JPG or WebP. The preview is saved when you save this student.">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-2xl border border-line bg-slate-50">
+              {(localAvatarPreview || (watch("avatar_path") ? avatarPreviewUrl : null)) && <img className="size-full object-cover" src={localAvatarPreview || avatarPreviewUrl} alt={`${student?.full_name ?? "Student"} avatar preview`} />}
+            </span>
+            <UploadButton bucket="avatars" folder={teacherId} accept="image/png,image/jpeg,image/webp" label={watch("avatar_path") ? "Replace photo" : "Upload photo"} onDone={(p, _name, file) => { setLocalAvatarPreview(URL.createObjectURL(file)); setValue("avatar_path", p); toast.success("Photo ready. Save to apply."); }} />
+            {watch("avatar_path") && <Button type="button" variant="ghost" size="sm" onClick={() => { setLocalAvatarPreview(null); setValue("avatar_path", null); }}>Remove photo</Button>}
+          </div>
+        </Field>
         <Field label="Avatar colour"><Select {...register("avatar_color")}>{Object.keys(COLORS).map((c) => <option key={c} value={c}>{c}</option>)}</Select></Field>
-        <UploadButton bucket="avatars" folder={teacherId} accept="image/png,image/jpeg,image/webp" label={watch("avatar_path") ? "Replace photo" : "Upload photo"} onDone={(p) => { setValue("avatar_path", p); toast.success("Photo ready. Save to apply."); }} />
-        {watch("avatar_path") && <Button variant="ghost" size="sm" onClick={() => setValue("avatar_path", null)}>Remove photo</Button>}
       </div>
       <Field label="Teacher notes" hint="Private"><Textarea {...register("notes")} /></Field>
       <Submit busy={isSubmitting} />

@@ -20,11 +20,12 @@ export default async function MyChallenge({ params }: { params: Promise<{ id: st
   const subs = must<Submission[]>(sr), feedback = must<Feedback[]>(fr);
   const waiting = subs.some((s) => s.status === "submitted");
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="student-mission-detail-page">
       <PageHeader back={{ href: "/student/challenges", label: "Challenges" }} title={a.challenges.title}
         subtitle={<span className="flex flex-wrap items-center gap-2"><Badge tone="blue">{a.challenges.category}</Badge><Badge>{a.challenges.difficulty}</Badge><StatusBadge status={a.status} />{a.deadline && <span>Due {fmtDate(a.deadline, "EEEE d MMMM")}</span>}</span>} />
-      <ChallengeBrief c={{ ...a.challenges, instructions: clean(a.challenges.instructions) }} resources={res[a.challenge_id] ?? []} />
+      <ChallengeBrief c={{ ...a.challenges, instructions: clean(a.challenges.instructions) }} resources={res[a.challenge_id] ?? []} studentView />
       <div className="mt-4 space-y-3">
+        <h2 className="text-xs font-bold uppercase tracking-[.14em] text-muted">Submit your work</h2>
         {subs.map((s) => <SubmissionCard key={s.id} s={s} timezone={timezone} feedback={feedback} heading="Your submission" />)}
         <div className="flex flex-wrap gap-2">
           {a.status === "not_started" && <StartChallenge id={id} />}

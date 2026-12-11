@@ -26,7 +26,7 @@ export function LoginForm() {
         <span className={styles.inputWrap}><Input className={`${styles.input} pr-11`} type={showPassword ? "text" : "password"} autoComplete="current-password" {...register("password")} /><button type="button" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} onClick={() => setShowPassword((v) => !v)} className={styles.passwordToggle}>{showPassword ? <EyeOff /> : <Eye />}</button></span>
       </Field>
       {error && <p role="alert" className={styles.error}>{error}</p>}
-      <Button type="submit" size="lg" className={styles.submit} loading={isSubmitting}>Continue to CoLearn <span aria-hidden className={styles.submitArrow}>→</span></Button>
+      <Button type="submit" size="lg" className={styles.submit} loading={isSubmitting}>Continue to Co-Learn <span aria-hidden className={styles.submitArrow}>→</span></Button>
       <p className={styles.formNote}>Secure access for teachers and students.</p>
     </form>
   );

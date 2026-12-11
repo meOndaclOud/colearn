@@ -24,7 +24,7 @@ export default async function Students() {
           return {
             key: s.id, text: `${s.full_name} ${s.username} ${s.grade ?? ""} ${names.join(" ")} ${s.interests.join(" ")}`, tags: [s.is_active ? "Active" : "Deactivated"],
             node: (
-              <Link href={`/teacher/students/${s.id}`}><Card className="h-full transition hover:-translate-y-0.5 hover:shadow-lift">
+              <Link href={`/teacher/students/${s.id}`}><Card className="directory-card h-full transition hover:-translate-y-0.5 hover:border-brand/20 hover:shadow-lift">
                 <div className="flex items-center gap-3"><Avatar name={s.full_name} color={s.avatar_color} src={s.avatar_path ? avatars[s.avatar_path] : undefined} />
                   <div className="min-w-0"><p className="truncate font-semibold">{s.full_name}</p><p className="truncate text-xs text-muted">@{s.username}{s.grade ? ` · ${s.grade}` : ""}</p></div></div>
                 <div className="mt-3 flex flex-wrap gap-1.5">{!s.is_active && <Badge tone="red">Deactivated</Badge>}{names.map((n) => <Badge key={n} tone="blue">{n}</Badge>)}</div>

@@ -43,14 +43,15 @@ export default async function LessonView({ params }: { params: Promise<{ assignm
     .map((f) => <p key={f.id} className="rounded-xl bg-teal-soft px-3 py-2 text-sm"><b>Teacher:</b> {f.body}</p>);
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="student-lesson-page">
       <PageHeader back={{ href: "/student", label: "Today" }} title={l.title}
         subtitle={<span className="flex flex-wrap items-center gap-3">{category && <Badge tone="blue">{category}</Badge>}<StatusBadge status={a.progress_status ?? (a.completed_at ? "completed" : a.started_at ? "in_progress" : "not_started")} />{fmtDate(a.scheduled_date, "EEEE d MMMM")}<span className="flex items-center gap-1"><Clock className="size-3.5" />{l.duration_minutes} min</span></span>} />
-      <div className="mb-5 flex items-center gap-3"><ProgressBar value={pct(done, summary.total)} label="Lesson progress" /><span className="whitespace-nowrap text-sm font-semibold">{done}/{summary.total}</span></div>
-      <Card className="space-y-4">
+      <div className="lesson-reading-progress"><div><span>Lesson progress</span><b>{done}/{summary.total} activities</b></div><ProgressBar value={pct(done, summary.total)} label="Lesson progress" /></div>
+      <Card className="lesson-document space-y-5 px-5 py-6 sm:px-9 sm:py-9">
+        <p className="lesson-document-kicker">Learning notebook</p>
         <Detail label="What you will learn">{l.objectives}</Detail>
         <Rich html={clean(l.introduction)} />
-        <section className="rounded-xl border border-brand/15 bg-brand-soft/50 p-4" aria-labelledby="lesson-instructions">
+        <section className="lesson-instructions-panel" aria-labelledby="lesson-instructions">
           <h2 id="lesson-instructions" className="mb-2 font-semibold">Your instructions</h2>
           {l.instructions ? <Rich html={clean(l.instructions)} /> : <p className="text-sm text-muted">Your teacher hasn’t added any specific instructions. Follow the activity steps below.</p>}
         </section>
@@ -63,7 +64,7 @@ export default async function LessonView({ params }: { params: Promise<{ assignm
         </div>
       </Card>
 
-      <ol className="mt-6 space-y-4">
+      <ol className="lesson-activity-list">
         {activities.map((x, i) => {
           const progress = status[x.id];
           const s = progress?.status ?? "not_started";
@@ -72,7 +73,7 @@ export default async function LessonView({ params }: { params: Promise<{ assignm
           const hasSubmission = mine.some((v) => v.status === "submitted" || v.status === "approved");
           return (
             <li key={x.id} className="animate-enter">
-              <Card className="space-y-4">
+              <Card className="lesson-activity-card space-y-4">
                 <div className="flex items-start gap-3">
                   <span className={`grid size-9 shrink-0 place-items-center rounded-xl text-sm font-semibold ${s === "completed" ? "bg-teal text-white" : "bg-brand-soft text-brand-dark"}`}>{i + 1}</span>
                   <div className="min-w-0 flex-1"><CardTitle className="text-lg">{x.title}</CardTitle><p className="text-xs text-muted">About {x.estimated_minutes} minutes</p></div>
@@ -93,7 +94,7 @@ export default async function LessonView({ params }: { params: Promise<{ assignm
             </li>);
         })}
       </ol>
-      {(l.expected_outcome || l.completion_criteria) && <Card className="mt-4 space-y-3"><Detail label="Expected outcome">{l.expected_outcome}</Detail><Detail label="You are finished when">{l.completion_criteria}</Detail></Card>}
+      {(l.expected_outcome || l.completion_criteria) && <Card className="lesson-completion-note mt-4 space-y-3"><Detail label="Expected outcome">{l.expected_outcome}</Detail><Detail label="You are finished when">{l.completion_criteria}</Detail></Card>}
     </div>
   );
 }

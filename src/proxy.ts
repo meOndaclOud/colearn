@@ -48,4 +48,5 @@ export async function proxy(request: NextRequest) {
   if (!user && request.nextUrl.pathname !== "/login") return NextResponse.redirect(new URL("/login", request.url));
   return response;
 }
-export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg).*)"] };
+// Static artwork and student character images are public assets, not auth routes.
+export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|images/|avatars/student-boy\\.png|avatars/student-girl\\.png|avatars/learning/).*)"] };

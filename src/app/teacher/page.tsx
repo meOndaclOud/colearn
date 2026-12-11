@@ -45,7 +45,7 @@ export default async function Dashboard() {
         <Button asChild variant="outline"><Link href="/teacher/reports"><BarChart3 />View progress</Link></Button>
       </PageHeader>
 
-      <section className="surface-grid relative mb-5 overflow-hidden rounded-xl bg-[#14253a] px-5 py-6 text-white sm:px-7 sm:py-7">
+      <section className="surface-grid relative mb-5 overflow-hidden rounded-2xl bg-[#20252d] px-5 py-6 text-white sm:px-7 sm:py-7">
         <div className="relative z-10 flex flex-wrap items-end justify-between gap-5">
           <div className="max-w-xl">
             <p className="mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[.15em] text-[#b2c2ff]"><Sparkles className="size-3.5" />Teacher workspace</p>

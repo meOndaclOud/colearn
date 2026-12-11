@@ -5,11 +5,11 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-semibold tracking-[-0.01em] transition-[background,color,border-color,box-shadow,transform] duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand active:translate-y-px disabled:pointer-events-none disabled:opacity-55 [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex min-h-10 items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-semibold tracking-[-0.01em] transition-[background,color,border-color,box-shadow,transform] duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand active:translate-y-px active:scale-[.99] disabled:pointer-events-none disabled:opacity-55 [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-brand text-white shadow-[0_2px_5px_rgb(52_93_232_/_0.2)] hover:bg-brand-dark hover:shadow-[0_5px_12px_rgb(52_93_232_/_0.23)]",
+        default: "bg-brand text-white shadow-[0_2px_5px_rgb(83_105_216_/_0.18)] hover:bg-brand-dark hover:shadow-[0_5px_12px_rgb(83_105_216_/_0.2)]",
         outline: "border border-line bg-white text-ink shadow-[0_1px_2px_rgb(24_39_57_/_0.04)] hover:border-brand/35 hover:bg-brand-soft/50 hover:text-brand-dark",
         soft: "bg-brand-soft text-brand-dark hover:bg-[#e2e9ff]",
         ghost: "text-muted hover:bg-slate-100 hover:text-ink",

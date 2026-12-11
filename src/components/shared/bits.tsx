@@ -21,7 +21,7 @@ export function Avatar({ name, color = "indigo", src, size = "md" }: { name: str
 export function ProgressBar({ value, label }: { value: number; label?: string }) {
   return (
     <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100} aria-label={label ?? "Progress"}>
-      <div className={cn("h-full origin-left rounded-full bg-[#365CEB] transition-[width] duration-500 ease-out")} style={{ width: `${value}%` }} />
+      <div className={cn("h-full origin-left rounded-full bg-brand transition-[width] duration-500 ease-out")} style={{ width: `${value}%` }} />
     </div>
   );
 }
@@ -29,10 +29,10 @@ export function ProgressBar({ value, label }: { value: number; label?: string })
 export function PageHeader({ title, subtitle, back, children }: { title: string; subtitle?: React.ReactNode; back?: { href: string; label: string }; children?: React.ReactNode }) {
   return (
     <header className="mb-7">
-      {back && <Link href={back.href} className="no-print mb-3 inline-flex items-center gap-1.5 text-[13px] font-medium text-muted transition hover:text-brand"><ChevronLeft className="size-4" />{back.label}</Link>}
+      {back && <Link href={back.href} className="no-print mb-3 inline-flex min-h-8 items-center gap-1.5 rounded-lg pr-2 text-[13px] font-medium text-muted transition hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><ChevronLeft className="size-4" />{back.label}</Link>}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.04em] text-ink">{title}</h1>
+          <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.045em] text-ink sm:text-[32px]">{title}</h1>
           {subtitle && <div className="mt-2 text-[13px] leading-5 text-muted">{subtitle}</div>}
         </div>
         {children && <div className="no-print flex flex-wrap items-center gap-2">{children}</div>}
@@ -43,8 +43,8 @@ export function PageHeader({ title, subtitle, back, children }: { title: string;
 
 export function Empty({ icon: Icon, title, children }: { icon: LucideIcon; title: string; children?: React.ReactNode }) {
   return (
-    <div className="flex flex-col items-center rounded-xl border border-dashed border-line bg-slate-50/70 px-6 py-10 text-center">
-      <span className="mb-3 grid size-10 place-items-center rounded-lg border border-line bg-white text-brand shadow-sm"><Icon className="size-[18px]" /></span>
+    <div className="flex flex-col items-center rounded-2xl border border-dashed border-line bg-white/65 px-6 py-12 text-center">
+      <span className="mb-3 grid size-11 place-items-center rounded-xl border border-line bg-white text-brand shadow-sm"><Icon className="size-[18px]" /></span>
       <p className="font-semibold tracking-tight">{title}</p>
       {children && <div className="mt-1 max-w-sm text-sm text-muted">{children}</div>}
     </div>
@@ -53,8 +53,8 @@ export function Empty({ icon: Icon, title, children }: { icon: LucideIcon; title
 
 export function Stat({ label, value, icon: Icon, href, tone = "bg-brand-soft text-brand" }: { label: string; value: React.ReactNode; icon: LucideIcon; href?: string; tone?: string }) {
   const body = (
-    <Card className={cn("flex h-full items-center gap-3.5 p-4", href && "transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-brand/20 hover:shadow-lift")}>
-      <span className={cn("grid size-10 shrink-0 place-items-center rounded-lg", tone)}><Icon className="size-[18px]" /></span>
+    <Card className={cn("stat-card flex h-full items-center gap-3.5 p-4", href && "transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-brand/20 hover:shadow-lift")}>
+      <span className={cn("stat-icon grid size-11 shrink-0 place-items-center rounded-xl", tone)}><Icon className="size-[18px]" /></span>
       <div><div className="text-[25px] font-semibold leading-none tracking-[-0.04em]">{value}</div><div className="mt-1.5 text-xs font-medium text-muted">{label}</div></div>
     </Card>
   );
